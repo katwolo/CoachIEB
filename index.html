@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoachIEB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f1117; --bg2:#181c27; --bg3:#1e2333; --border:#2a3045;
+  --accent:#4f8ef7; --a2:#f7934f; --a3:#4fd9a0; --a4:#f74f7a; --a5:#c04ff7;
+  --text:#e8ecf5; --text2:#8a94b0; --text3:#5a6280;
+  --radius:12px; --sidebar-w:260px; --topbar-h:56px; --tr:.18s ease;
+}
+body.light {
+  --bg:#f0f2f8; --bg2:#ffffff; --bg3:#e8ebf4; --border:#ccd0e8;
+  --text:#1a1f36; --text2:#4a5278; --text3:#8a90b0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+a{color:var(--accent);text-decoration:none}
+button{cursor:pointer;font-family:inherit;border:none;outline:none}
+input,textarea,select{font-family:inherit}
+h1,h2,h3,h4{font-family:'DM Serif Display',serif;font-weight:400}
+
+/* LOGIN */
+#login-screen{width:100%;height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center}
+#login-screen.hidden{display:none}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:40px 44px;width:100%;max-width:440px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo h1{font-family:'DM Serif Display',serif;font-size:28px}
+.login-logo h1 span{color:var(--accent)}
+.login-logo p{color:var(--text2);font-size:13px;margin-top:4px}
+.demo-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn-demo{padding:8px 10px;border-radius:8px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--bg3);color:var(--text2);transition:all var(--tr);cursor:pointer}
+.btn-demo:hover{background:var(--bg);color:var(--text);border-color:var(--accent)}
+.diag-toggle{margin-top:14px;text-align:center;font-size:11px;color:var(--text3);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.diag-toggle:hover{color:var(--text2)}
+.diag-panel{display:none;margin-top:12px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px}
+.diag-panel.open{display:block}
+.diag-log{list-style:none;display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;margin-top:10px}
+.diag-log li{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 8px;border-radius:5px;line-height:1.4}
+.diag-log li.ok{background:color-mix(in srgb,var(--a3) 10%,transparent);color:var(--a3)}
+.diag-log li.err{background:color-mix(in srgb,var(--a4) 10%,transparent);color:var(--a4)}
+.diag-result{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;text-align:center}
+.diag-result.ok{background:color-mix(in srgb,var(--a3) 15%,transparent);color:var(--a3)}
+.diag-result.err{background:color-mix(in srgb,var(--a4) 15%,transparent);color:var(--a4)}
+
+/* APP */
+#app{display:none;height:100vh;flex-direction:row}
+#app.visible{display:flex}
+
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-logo-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--a5));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;flex-shrink:0}
+.sidebar-logo-text{font-family:'DM Serif Display',serif;font-size:17px}
+.sidebar-logo-text span{color:var(--accent)}
+.sidebar-ctx{padding:12px 16px;background:var(--bg3);margin:12px;border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--text2)}
+.sidebar-ctx strong{color:var(--text);display:block;font-size:13px;margin-bottom:2px}
+.sidebar-section{padding:0 8px;margin-top:8px}
+.sidebar-section-lbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:8px 10px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13.5px;transition:background var(--tr),color var(--tr);user-select:none;position:relative}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-weight:500}
+.nav-badge{margin-left:auto;background:var(--a4);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;min-width:18px;text-align:center}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{height:var(--topbar-h);background:color-mix(in srgb,var(--bg2) 80%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;flex-shrink:0}
+#topbar-title{font-family:'DM Serif Display',serif;font-size:17px;flex:1}
+#content{flex:1;overflow-y:auto;padding:24px}
+
+/* PILLS */
+.pill{padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:500;background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.pill.blue{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.pill.green{background:color-mix(in srgb,var(--a3) 15%,transparent);color:var(--a3);border-color:color-mix(in srgb,var(--a3) 30%,transparent)}
+.pill.orange{background:color-mix(in srgb,var(--a2) 15%,transparent);color:var(--a2);border-color:color-mix(in srgb,var(--a2) 30%,transparent)}
+.pill.red{background:color-mix(in srgb,var(--a4) 15%,transparent);color:var(--a4);border-color:color-mix(in srgb,var(--a4) 30%,transparent)}
+.pill.purple{background:color-mix(in srgb,var(--a5) 15%,transparent);color:var(--a5);border-color:color-mix(in srgb,var(--a5) 30%,transparent)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;transition:all var(--tr)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:color-mix(in srgb,var(--accent) 80%,#fff)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg3)}
+.btn-danger{background:color-mix(in srgb,var(--a4) 15%,transparent);color:var(--a4);border:1px solid color-mix(in srgb,var(--a4) 30%,transparent)}
+.btn-danger:hover{background:color-mix(in srgb,var(--a4) 25%,transparent)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-icon{padding:6px;border-radius:6px;background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-icon:hover{color:var(--text);background:var(--border)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;transition:transform var(--tr),box-shadow var(--tr)}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{text-align:center}
+.stat-val{font-family:'DM Serif Display',serif;font-size:36px;color:var(--accent);line-height:1}
+.stat-lbl{color:var(--text2);font-size:12px;margin-top:4px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--bg2);color:var(--text2);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background var(--tr)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:10px 14px;color:var(--text);vertical-align:middle}
+td input[type=text],td input[type=date],td textarea{background:var(--bg3);border:1px solid transparent;border-radius:6px;color:var(--text);padding:4px 8px;font-size:13px;width:100%;min-width:100px}
+td input:focus,td textarea:focus{border-color:var(--accent);outline:none}
+td input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid.cols-1{grid-template-columns:1fr}
+.form-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.span2{grid-column:span 2}
+.form-group.span3{grid-column:span 3}
+label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+.form-control{background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px;font-size:14px;transition:border-color var(--tr)}
+.form-control:focus{border-color:var(--accent);outline:none}
+textarea.form-control{resize:vertical;min-height:80px}
+select.form-control{cursor:pointer}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;padding:24px;animation:mIn .2s ease}
+.modal.wide{max-width:860px}
+@keyframes mIn{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-header h3{font-size:18px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* TOAST */
+#toast-wrap{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 18px;border-radius:10px;font-size:13.5px;font-weight:500;color:#fff;min-width:220px;animation:tIn .25s ease;display:flex;align-items:center;gap:8px}
+.toast.ok{background:color-mix(in srgb,var(--a3) 90%,#000)}
+.toast.err{background:color-mix(in srgb,var(--a4) 90%,#000)}
+.toast.inf{background:color-mix(in srgb,var(--accent) 90%,#000)}
+@keyframes tIn{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* LOADING */
+#loading{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+#loading.hidden{display:none}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px}
+.section-header h2{font-size:22px}
+.section-actions{display:flex;gap:8px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.tab{padding:8px 16px;border-radius:8px 8px 0 0;font-size:13px;font-weight:500;color:var(--text2);background:transparent;cursor:pointer;border:1px solid transparent;border-bottom:none;transition:all var(--tr);margin-bottom:-1px}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--bg2);color:var(--text);border-color:var(--border)}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chip{padding:5px 14px;border-radius:99px;font-size:12.5px;font-weight:500;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all var(--tr)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* RECORD CARD */
+.rec-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:12px}
+.rec-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rec-card-header h4{font-size:14.5px;font-family:'DM Sans',sans-serif;font-weight:600}
+.rec-card-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text2)}
+.rec-card-body{font-size:13.5px;color:var(--text2)}
+
+/* TIMELINE */
+.timeline{padding-left:16px;border-left:2px solid var(--border);margin-top:12px}
+.timeline-step{position:relative;padding:8px 0 8px 20px}
+.timeline-step::before{content:'';position:absolute;left:-7px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--bg3);border:2px solid var(--border)}
+.timeline-step.fet::before{background:var(--a3);border-color:var(--a3)}
+.timeline-step.pendent::before{background:var(--a2);border-color:var(--a2)}
+.timeline-step-date{font-size:11px;color:var(--text3);margin-bottom:2px}
+.timeline-step-desc{font-size:13px}
+.timeline-step-resp{font-size:11.5px;color:var(--text2);margin-top:2px}
+
+/* SHEETS EMBED */
+.embed-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.embed-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.embed-bar input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 10px;font-size:13px}
+.embed-bar input:focus{border-color:var(--accent);outline:none}
+.embed-bar input::placeholder{color:var(--text3)}
+.embed-iframe{width:100%;height:600px;border:none;display:block;background:var(--bg3)}
+.embed-empty{height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text3);font-size:13px}
+.embed-empty span{font-size:32px}
+
+/* TASQUES BANNER */
+.tasques-banner{background:color-mix(in srgb,var(--a2) 12%,transparent);border:1px solid color-mix(in srgb,var(--a2) 35%,transparent);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:20px;cursor:pointer}
+.tasques-banner:hover{background:color-mix(in srgb,var(--a2) 18%,transparent)}
+
+/* TASCA CARD */
+.tasca-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:10px}
+.tasca-card-title{font-size:14.5px;font-weight:600;margin-bottom:4px}
+.tasca-card-meta{font-size:12px;color:var(--text2);display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.tasca-card-desc{font-size:13px;color:var(--text2);margin-top:8px}
+
+/* DEPT GRID */
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.dept-card{cursor:pointer}
+.dept-badge{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+
+/* THEME */
+.theme-btn{background:var(--bg3);border:1px solid var(--border);padding:5px 10px;border-radius:8px;color:var(--text2);font-size:16px;cursor:pointer}
+.theme-btn:hover{color:var(--text)}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty .ico{font-size:40px;margin-bottom:12px}
+.empty h3{font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text);margin-bottom:6px}
+
+/* HELPERS */
+.hidden{display:none!important}
+.mt-1{margin-top:6px}.mt-2{margin-top:12px}.mt-3{margin-top:20px}
+.mb-1{margin-bottom:6px}.mb-2{margin-bottom:12px}
+.text-2{color:var(--text2)}.text-sm{font-size:12px}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.flex{display:flex}.gap-2{gap:8px}.gap-3{gap:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>Coach<span>IEB</span></h1>
+      <p>Institut de l'Esport de Barcelona</p>
+    </div>
+    <div class="form-grid cols-1" style="gap:12px">
+      <div class="form-group">
+        <label>Usuari</label>
+        <input type="text" id="f-usuari" class="form-control" placeholder="nom.usuari" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Contrasenya</label>
+        <input type="password" id="f-pass" class="form-control" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()">Entrar</button>
+    </div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <p style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">Accés ràpid (demo)</p>
+      <div class="demo-btns">
+        <button class="btn-demo" onclick="quickLogin('admin','admin123')">👤 Admin</button>
+        <button class="btn-demo" onclick="quickLogin('coach','coach123')">🏫 Coach EAS 1A</button>
+        <button class="btn-demo" onclick="quickLogin('nese','nese123')">♿ NESE</button>
+        <button class="btn-demo" onclick="quickLogin('cocobe','cocobe123')">⚖️ COCOBE</button>
+      </div>
+    </div>
+    <div class="diag-toggle" onclick="toggleDiag()">🔍 Diagnòstic de connexió</div>
+    <div class="diag-panel" id="diag-panel">
+      <p style="font-size:12px;color:var(--text2)">Introdueix usuari i contrasenya i fes clic a "Executar".</p>
+      <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;margin-top:10px" onclick="runDiag()">Executar diagnòstic</button>
+      <ul class="diag-log" id="diag-log"></ul>
+      <div id="diag-result" style="display:none" class="diag-result"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">CI</div>
+      <div class="sidebar-logo-text">Coach<span>IEB</span></div>
+    </div>
+    <div id="sidebar-ctx" class="sidebar-ctx hidden"></div>
+    <div id="sidebar-nav"></div>
+  </nav>
+  <div id="main">
+    <div id="topbar">
+      <span id="topbar-title">—</span>
+      <div id="topbar-pills" style="display:flex;gap:6px"></div>
+      <div style="flex:1"></div>
+      <div id="topbar-actions"></div>
+      <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+      <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="doLogout()">Sortir</button>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm-overlay" class="modal-overlay hidden">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header"><h3 id="confirm-title">Confirmar</h3></div>
+    <p id="confirm-msg" style="color:var(--text2)"></p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel·lar</button>
+      <button class="btn btn-danger" id="confirm-ok">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-wrap"></div>
+
+<!-- LOADING -->
+<div id="loading" class="hidden"><div class="spinner"></div></div>
+
+<script>
+'use strict';
+
+// ── STATE ──────────────────────────────────────────────────────
+let USER = null, DEPT = '', CLASSE = '', CURS = '';
+let CACHE = {}, TASQUES_PENDENTS = [];
+let _modal = null;
+
+// ── GAS BRIDGE ────────────────────────────────────────────────
+function gas(fn, ...args) {
+  return new Promise((res, rej) => {
+    if (typeof google === 'undefined' || !google.script?.run) {
+      return simulateGAS(fn, args).then(res).catch(rej);
+    }
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);
+  });
+}
+
+// ── DEMO DATA ─────────────────────────────────────────────────
+const DEMO = {
+  usuaris: [
+    { id:'u_admin', nom:'Administrador IEB', email:'admin@ieb.cat', Usuari:'admin', passwordHash:'admin123', rol:'admin', depts:'Tots', classe:'', sheetsId:'' },
+    { id:'u_nese',  nom:'Nuria Soler', email:'nese@ieb.cat', Usuari:'nese', passwordHash:'nese123', rol:'nese', depts:'', classe:'', sheetsId:'' },
+    { id:'u_cocobe',nom:'Pere Roca', email:'cocobe@ieb.cat', Usuari:'cocobe', passwordHash:'cocobe123', rol:'cocobe', depts:'', classe:'', sheetsId:'' },
+    { id:'u_eas1a', nom:'Ivan Bustos', email:'coach_1a@ieb.cat', Usuari:'coach', passwordHash:'coach123', rol:'professor', depts:'EAS', classe:'1A', sheetsId:'DEMO_ID' }
+  ],
+  alumnes: [
+    { id:'A001', nom:'Lisa', cognoms:'Albiach Arbones', DNI:'24486510C', 'Correu Corporatiu':'lisa.albiach24@ieb.cat', desd:1, ordre:1 },
+    { id:'A002', nom:'Mar', cognoms:'Aleixandre Bartra', DNI:'48069229B', 'Correu Corporatiu':'mar.aleixandre24@ieb.cat', desd:1, ordre:2 },
+    { id:'A003', nom:'Alba', cognoms:'Benito Alomar', DNI:'21753308T', 'Correu Corporatiu':'alba.benito24@ieb.cat', desd:2, ordre:3 },
+  ],
+  avaluacions:[], actes:[], portatils:[], SAPV:[], nese:[], conflictes:[],
+  tasques:[
+    { id:'t1', titol:'Lliurar actes 1r trimestre', desc:'Actes signades abans del 20 de desembre.', data:'2024-12-20', destinataris:'tots', estat:'pendent', ts:Date.now() }
+  ],
+  coach_config:{ pat_url:'', estades_url:'' },
+  admin_pat_urls:{ pat_url_1r:'', pat_url_2n:'' }
+};
+
+async function simulateGAS(fn, args) {
+  await new Promise(r => setTimeout(r, 300));
+  const [a0,a1,a2] = args;
+  switch(fn) {
+    case 'login': {
+      const input = a0.trim().toLowerCase(), pass = a1.trim();
+      const u = DEMO.usuaris.find(u => (u.Usuari||'').toLowerCase()===input || (u.email||'').toLowerCase()===input);
+      if (u && u.passwordHash===pass) return { ok:true, user:{ id:u.id, nom:u.nom, email:u.email, rol:u.rol, depts:u.depts||'', classe:u.classe||'', sheetsId:u.sheetsId||'' }};
+      return { ok:false, error:'Credencials incorrectes' };
+    }
+    case 'getData': {
+      const map = { '1A_alumnes':'alumnes','1A_avaluacions':'avaluacions','1A_actes':'actes','1A_portatils':'portatils','1A_SAPV':'SAPV','1A_nese':'nese','1A_conflictes':'conflictes','1A_conflictePassos':'conflictes' };
+      return DEMO[map[a1]] || [];
+    }
+    case 'getDashboard': return { alumnes:31, estadesEnCurs:0, neseActius:0, conflictesOberts:0, portatilsAssignats:1, portatilsRetard:0 };
+    case 'getUsuaris': return DEMO.usuaris;
+    case 'getAllNese': return DEMO.nese;
+    case 'getAllConflictes': return DEMO.conflictes;
+    case 'getTasques': return DEMO.tasques;
+    case 'getTasquesPendentsPerUsuari': {
+      const curs = a1 ? (String(a1).charAt(0)==='1'?'1r':'2n') : '';
+      return DEMO.tasques.filter(t => t.estat!=='completada' && (t.destinataris==='tots'||t.destinataris===curs||t.destinataris===a0));
+    }
+    case 'getCoachConfig': return DEMO.coach_config;
+    case 'saveCoachConfig': DEMO.coach_config[a1]=a2; return { ok:true };
+    case 'getAdminPATUrls': return DEMO.admin_pat_urls;
+    case 'saveAdminPATUrl': DEMO.admin_pat_urls['pat_url_'+a0]=a1; return { ok:true };
+    case 'getTaulerGlobal': return [{ dept:'EAS', classe:'1A', professorNom:'Ivan Bustos', professorEmail:'coach_1a@ieb.cat', sheetsId:'DEMO_ID', numAlumnes:31, neseActius:0, conflictesOberts:0 }];
+    case 'saveRecord': case 'saveNese': case 'saveConflicte': case 'saveConflictePas': case 'saveUsuari': case 'saveTasca': return { ok:true, action:'inserted', id:'new_'+Date.now() };
+    case 'deleteRecord': case 'deleteNese': case 'deleteConflicte': case 'deleteConflictePas': case 'deleteUsuari': case 'deleteTasca': return { ok:true };
+    case 'importAlumnes': return { ok:true, inserits:a2.length, actualitzats:0 };
+    case 'enviarCorreuTasca': return { ok:true, enviats:1 };
+    case 'programarCorreuTasca': return { ok:true };
+    default: return null;
+  }
+}
+
+// ── CACHE ─────────────────────────────────────────────────────
+async function load(sec) {
+  if (CACHE[sec]) return CACHE[sec];
+  const d = await gas('getData', USER.sheetsId, CLASSE+'_'+sec);
+  CACHE[sec] = d || [];
+  return CACHE[sec];
+}
+function invalidate(...secs) { secs.forEach(s => delete CACHE[s]); }
+
+// ── HELPERS ───────────────────────────────────────────────────
+const cursFromClasse = c => c ? (String(c).charAt(0)==='1'?'1r':'2n') : '';
+const esc = s => { if(s==null)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+const fmtDate = d => { if(!d)return'—'; const dt=d instanceof Date?d:new Date(d); if(isNaN(dt))return String(d).slice(0,10); return dt.toLocaleDateString('ca-ES',{day:'2-digit',month:'2-digit',year:'numeric'}); };
+const genId = p => p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+const estatPill = e => { const m={'actiu':'green','intervenció':'purple','tancat':'','resolt':'','en_seguiment':'orange','obert':'red','fet':'green','pendent':'orange'}; return `<span class="pill ${m[e]||''}">${esc(e)}</span>`; };
+
+function showLoading() { document.getElementById('loading').classList.remove('hidden'); }
+function hideLoading() { document.getElementById('loading').classList.add('hidden'); }
+
+function toast(msg, type='ok') {
+  const c = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = 'toast '+type;
+  t.innerHTML = `<span>${{ok:'✓',err:'✗',inf:'ℹ'}[type]||''}</span> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 2800);
+}
+
+function showConfirm(title, msg, onOk) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-ok').onclick = () => { closeConfirm(); onOk(); };
+  document.getElementById('confirm-overlay').classList.remove('hidden');
+}
+function closeConfirm() { document.getElementById('confirm-overlay').classList.add('hidden'); }
+
+function openModal(html, wide=false) {
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay';
+  ov.innerHTML = `<div class="modal${wide?' wide':''}">${html}</div>`;
+  ov.addEventListener('click', e => { if(e.target===ov) closeModal(); });
+  document.addEventListener('keydown', function esc(e) { if(e.key==='Escape'){ closeModal(); document.removeEventListener('keydown',esc); }});
+  document.body.appendChild(ov);
+  _modal = ov;
+  return ov;
+}
+function closeModal() { if(_modal){ _modal.remove(); _modal=null; } }
+
+function sheetsEmbedUrl(url) {
+  if(!url) return '';
+  const m = url.match(/\/spreadsheets\/d\/([^/]+)/);
+  if(!m) return '';
+  const gid = (url.match(/gid=(\d+)/)||[])[1]||'0';
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/htmlview?gid=${gid}&rm=minimal`;
+}
+
+function renderEmbed(el, url, placeholder, onSave, readOnly=false) {
+  const embedUrl = sheetsEmbedUrl(url);
+  el.innerHTML = `<div class="embed-wrap">
+    ${!readOnly ? `<div class="embed-bar">
+      <input type="url" id="embed-url-input" value="${esc(url||'')}" placeholder="${esc(placeholder||'')}">
+      <button class="btn btn-primary btn-sm" onclick="saveEmbedUrl()">Guardar</button>
+      ${url?`<a href="${esc(url)}" target="_blank" class="btn btn-ghost btn-sm">↗ Obrir</a>`:''}
+    </div>` : (url?`<div class="embed-bar" style="justify-content:flex-end"><a href="${esc(url)}" target="_blank" class="btn btn-ghost btn-sm">↗ Obrir al Sheets</a></div>`:'')}
+    ${embedUrl
+      ? `<iframe class="embed-iframe" src="${esc(embedUrl)}" allowfullscreen></iframe>`
+      : `<div class="embed-empty"><span>${readOnly?'📊':'🔗'}</span>${readOnly?'Sense enllaç configurat':'Enganxa un enllaç de Google Sheets'}</div>`}
+  </div>`;
+  if(!readOnly) window.saveEmbedUrl = async () => {
+    const v = document.getElementById('embed-url-input').value.trim();
+    await onSave(v);
+  };
+}
+
+// ── THEME ─────────────────────────────────────────────────────
+function initTheme() {
+  if(localStorage.getItem('ci_theme')==='light') { document.body.classList.add('light'); }
+  updateThemeBtn();
+}
+function toggleTheme() { document.body.classList.toggle('light'); localStorage.setItem('ci_theme', document.body.classList.contains('light')?'light':'dark'); updateThemeBtn(); }
+function updateThemeBtn() { document.querySelectorAll('.theme-btn').forEach(b => b.textContent = document.body.classList.contains('light')?'☀️':'🌙'); }
+
+// ── AUTH ──────────────────────────────────────────────────────
+async function doLogin() {
+  const usuari = document.getElementById('f-usuari').value.trim();
+  const pass   = document.getElementById('f-pass').value.trim();
+  if(!usuari||!pass) { toast('Introdueix usuari i contrasenya','err'); return; }
+  showLoading();
+  try {
+    const res = await gas('login', usuari, pass);
+    hideLoading();
+    if(res.ok) {
+      USER   = res.user;
+      DEPT   = USER.depts || '';
+      CLASSE = USER.classe || '';
+      CURS   = cursFromClasse(CLASSE);
+      initApp();
+    } else {
+      toast(res.error||'Credencials incorrectes','err');
+    }
+  } catch(e) { hideLoading(); toast('Error de connexió','err'); }
+}
+
+function quickLogin(u, p) {
+  document.getElementById('f-usuari').value = u;
+  document.getElementById('f-pass').value   = p;
+  doLogin();
+}
+
+document.getElementById('f-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('f-usuari').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  USER=null; DEPT=''; CLASSE=''; CURS=''; CACHE={}; TASQUES_PENDENTS=[];
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('sidebar-nav').innerHTML='';
+  document.getElementById('content').innerHTML='';
+  document.getElementById('f-usuari').value='';
+  document.getElementById('f-pass').value='';
+}
+
+// ── DIAGNÒSTIC ────────────────────────────────────────────────
+function toggleDiag() { document.getElementById('diag-panel').classList.toggle('open'); }
+
+async function runDiag() {
+  const u = document.getElementById('f-usuari').value.trim();
+  const p = document.getElementById('f-pass').value.trim();
+  const logEl = document.getElementById('diag-log');
+  const resEl = document.getElementById('diag-result');
+  logEl.innerHTML = '<li style="color:var(--text2);font-family:monospace;font-size:11px">Executant…</li>';
+  resEl.style.display='none';
+  if(!u){ logEl.innerHTML='<li class="err">✗ Introdueix un usuari primer</li>'; return; }
+  if(typeof google==='undefined'||!google.script?.run) {
+    logEl.innerHTML='<li class="ok">✓ Mode demo: el diagnòstic real necessita GAS</li>';
+    resEl.style.display='block'; resEl.className='diag-result ok'; resEl.textContent='Mode demo'; return;
+  }
+  showLoading();
+  try {
+    const res = await new Promise((ok,err) => google.script.run.withSuccessHandler(ok).withFailureHandler(err).diagLogin(u,p));
+    hideLoading();
+    logEl.innerHTML='';
+    (res.log||[]).forEach(e => {
+      const li=document.createElement('li'); li.className=e.ok?'ok':'err';
+      li.textContent=(e.ok?'✓ ':'✗ ')+e.msg; logEl.appendChild(li);
+    });
+    resEl.style.display='block';
+    resEl.className='diag-result '+(res.ok?'ok':'err');
+    resEl.textContent=res.ok?'✓ Login correcte':'✗ Login fallit — revisa els errors en vermell';
+  } catch(e) {
+    hideLoading();
+    logEl.innerHTML=`<li class="err">✗ Error GAS: ${esc(e.toString())}</li>`;
+    resEl.style.display='block'; resEl.className='diag-result err'; resEl.textContent='Error de connexió';
+  }
+}
+
+// ── INIT APP ──────────────────────────────────────────────────
+async function initApp() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+  buildSidebar();
+  if(USER.rol==='professor') {
+    try { TASQUES_PENDENTS = await gas('getTasquesPendentsPerUsuari', USER.id, CLASSE); } catch(e){ TASQUES_PENDENTS=[]; }
+    updateBadge();
+  }
+  const first = { admin:'tauler-global', professor:'dashboard', nese:'nese', cocobe:'conflictes' };
+  navigateTo(first[USER.rol]||'dashboard');
+}
+
+function updateBadge() {
+  const b = document.getElementById('tasques-badge');
+  if(b) { b.textContent=TASQUES_PENDENTS.length; b.classList.toggle('hidden', TASQUES_PENDENTS.length===0); }
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────
+function buildSidebar() {
+  const ctx = document.getElementById('sidebar-ctx');
+  ctx.classList.remove('hidden');
+  ctx.innerHTML = USER.rol==='professor'
+    ? `<strong>${esc(USER.nom)}</strong>${esc(USER.depts)} · ${esc(USER.classe)} · ${esc(CURS)} curs`
+    : `<strong>${esc(USER.nom)}</strong>${esc(USER.rol.toUpperCase())}`;
+
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML='';
+  const ICONS = { dashboard:'◉',alumnes:'👥',pat:'📅',estades:'🏢',avaluacions:'📊',actes:'📝',portatils:'💻',sapv:'🔵',nese:'♿',conflictes:'⚖️','tauler-global':'🌐','plantilles-pat':'📋','tasques-tutors':'✅','gestio-classes':'🏫',usuaris:'👤' };
+
+  function sec(label, items) {
+    const s=document.createElement('div'); s.className='sidebar-section';
+    s.innerHTML=`<div class="sidebar-section-lbl">${label}</div>`;
+    items.forEach(([id,lbl]) => {
+      const el=document.createElement('div'); el.className='nav-item'; el.dataset.section=id;
+      el.innerHTML=`<span>${ICONS[id]||'·'}</span>${esc(lbl)}${id==='dashboard'?'<span id="tasques-badge" class="nav-badge hidden">0</span>':''}`;
+      el.addEventListener('click',()=>navigateTo(id));
+      s.appendChild(el);
+    });
+    nav.appendChild(s);
+  }
+
+  if(USER.rol==='professor') {
+    sec('Principal',[['dashboard','Dashboard'],['alumnes','Alumnes']]);
+    sec('Tutoria',[['pat','PAT'],['estades','Estades'],['avaluacions','Avaluacions'],['actes','Actes'],['portatils','Portàtils'],['sapv','SAPV']]);
+    sec('Atenció',[['nese','NESE'],['conflictes','Conflictes']]);
+  } else if(USER.rol==='admin') {
+    sec('Vista professor',[['dashboard','Dashboard'],['alumnes','Alumnes'],['pat','PAT'],['estades','Estades'],['avaluacions','Avaluacions'],['actes','Actes'],['portatils','Portàtils'],['sapv','SAPV'],['nese','NESE'],['conflictes','Conflictes']]);
+    sec('Administració',[['tauler-global','Tauler global'],['plantilles-pat','Plantilles PAT'],['tasques-tutors','Tasques tutors'],['gestio-classes','Classes i depts'],['usuaris','Usuaris']]);
+  } else if(USER.rol==='nese') {
+    sec('Atenció',[['nese','NESE']]);
+  } else if(USER.rol==='cocobe') {
+    sec('Atenció',[['conflictes','Conflictes']]);
+  }
+}
+
+function setActiveNav(s) { document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.section===s)); }
+
+// ── ROUTER ────────────────────────────────────────────────────
+async function navigateTo(section) {
+  setActiveNav(section);
+  const ct = document.getElementById('content');
+  ct.innerHTML='<div class="empty"><div class="spinner" style="margin:auto"></div></div>';
+  const TITLES = { dashboard:'Dashboard',alumnes:'Alumnes',pat:'PAT',estades:"Estades d'empresa",avaluacions:'Avaluacions',actes:'Actes',portatils:'Portàtils',sapv:'SAPV',nese:'NESE',conflictes:'Conflictes','tauler-global':'Tauler global','plantilles-pat':'Plantilles PAT','tasques-tutors':'Tasques tutors','gestio-classes':'Classes i depts',usuaris:'Usuaris' };
+  document.getElementById('topbar-title').textContent = TITLES[section]||section;
+  document.getElementById('topbar-pills').innerHTML = '';
+  document.getElementById('topbar-actions').innerHTML = '';
+  if(DEPT) document.getElementById('topbar-pills').innerHTML+=`<span class="pill blue">${esc(DEPT)}</span>`;
+  if(CLASSE) document.getElementById('topbar-pills').innerHTML+=`<span class="pill">${esc(CLASSE)}</span>`;
+  try {
+    const fns = { dashboard:renderDashboard,alumnes:renderAlumnes,pat:renderPAT,estades:renderEstades,avaluacions:renderAvaluacions,actes:renderActes,portatils:renderPortatils,sapv:renderSAPV,nese:renderNESE,conflictes:renderConflictes,'tauler-global':renderTaulerGlobal,'plantilles-pat':renderPlantillesPAT,'tasques-tutors':renderTasquesTutors,'gestio-classes':renderGestioClasses,usuaris:renderUsuaris };
+    if(fns[section]) await fns[section](ct);
+    else ct.innerHTML=`<div class="empty"><div class="ico">🚧</div><h3>En construcció</h3></div>`;
+  } catch(e) {
+    ct.innerHTML=`<div class="empty"><div class="ico">⚠️</div><h3>Error</h3><p>${esc(e.message)}</p></div>`;
+    console.error(e);
+  }
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function renderDashboard(el) {
+  showLoading();
+  const d = await gas('getDashboard', USER.sheetsId, CLASSE);
+  hideLoading();
+  const banner = (USER.rol==='professor'&&TASQUES_PENDENTS.length>0)
+    ? `<div class="tasques-banner" onclick="navigateTo('tasques-tutors')">
+        <span style="font-size:20px">📋</span>
+        <div style="flex:1"><strong style="color:var(--a2)">${TASQUES_PENDENTS.length} tasca${TASQUES_PENDENTS.length>1?'ques':''} pendent${TASQUES_PENDENTS.length>1?'s':''}</strong><div style="font-size:12px;color:var(--text2)">Fes clic per veure-les</div></div>
+        <span class="pill orange">${TASQUES_PENDENTS.length}</span>
+      </div>` : '';
+  el.innerHTML=`${banner}
+    <div class="section-header"><h2>Dashboard · ${esc(DEPT)} ${esc(CLASSE)}</h2></div>
+    <div class="card-grid">
+      <div class="card stat-card"><div class="stat-val">${d.alumnes}</div><div class="stat-lbl">Alumnes</div></div>
+      <div class="card stat-card"><div class="stat-val" style="color:var(--a3)">${d.estadesEnCurs}</div><div class="stat-lbl">Estades en curs</div></div>
+      <div class="card stat-card"><div class="stat-val" style="color:var(--a5)">${d.neseActius}</div><div class="stat-lbl">NESE actius</div></div>
+      <div class="card stat-card"><div class="stat-val" style="color:var(--a4)">${d.conflictesOberts}</div><div class="stat-lbl">Conflictes oberts</div></div>
+      <div class="card stat-card"><div class="stat-val">${d.portatilsAssignats}${d.portatilsRetard>0?`<span style="font-size:14px;color:var(--a4)"> (${d.portatilsRetard}↑)</span>`:''}</div><div class="stat-lbl">Portàtils</div></div>
+    </div>
+    <div class="card"><h3 style="font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;margin-bottom:12px">Accés ràpid</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="navigateTo('alumnes')">👥 Alumnes</button>
+        <button class="btn btn-ghost" onclick="navigateTo('pat')">📅 PAT</button>
+        <button class="btn btn-ghost" onclick="navigateTo('estades')">🏢 Estades</button>
+        <button class="btn btn-ghost" onclick="navigateTo('nese')">♿ NESE</button>
+        <button class="btn btn-ghost" onclick="navigateTo('conflictes')">⚖️ Conflictes</button>
+        <button class="btn btn-ghost" onclick="navigateTo('portatils')">💻 Portàtils</button>
+      </div>
+    </div>`;
+}
+
+// ── ALUMNES ───────────────────────────────────────────────────
+async function renderAlumnes(el) {
+  showLoading(); const data = await load('alumnes'); hideLoading();
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openAlumneModal(null)">+ Alumne/a</button><button class="btn btn-ghost btn-sm" onclick="importAlumnesModal()">📥 Importar</button><button class="btn btn-ghost btn-sm" onclick="exportCSV('alumnes')">📤 Exportar</button>`;
+  let desd='tots';
+  const hasDesd = data.some(a=>Number(a.desd)===2);
+  function render() {
+    const f = desd==='tots'?data:data.filter(a=>String(a.desd)===desd);
+    el.innerHTML=`<div class="section-header"><h2>Alumnes (${f.length})</h2></div>
+      ${hasDesd?`<div class="tabs"><div class="tab ${desd==='tots'?'active':''}" onclick="setDesd('tots')">Tots (${data.length})</div><div class="tab ${desd==='1'?'active':''}" onclick="setDesd('1')">Desdoblament 1</div><div class="tab ${desd==='2'?'active':''}" onclick="setDesd('2')">Desdoblament 2</div></div>`:''}
+      <div class="table-wrap"><table><thead><tr><th>Nº</th><th>Cognoms, Nom</th><th>DNI</th><th>Correu IEB</th><th>Desd</th><th></th></tr></thead><tbody>
+      ${f.length?f.sort((a,b)=>(Number(a.ordre)||0)-(Number(b.ordre)||0)).map(a=>`<tr>
+        <td class="mono">${esc(a['nº llista']||a.ordre||'')}</td>
+        <td><strong>${esc(a.cognoms||'')}</strong>, ${esc(a.nom||'')}</td>
+        <td class="mono">${esc(a.DNI||'')}</td><td class="text-2">${esc(a['Correu Corporatiu']||'')}</td>
+        <td>${a.desd?`<span class="pill">${a.desd}</span>`:'—'}</td>
+        <td><div class="flex gap-2"><button class="btn btn-icon btn-sm" onclick='openAlumneModal(${JSON.stringify(a)})'>✎</button><button class="btn btn-icon btn-sm" style="color:var(--a4)" onclick='delAlumne("${a.id}")'>✕</button></div></td>
+      </tr>`).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:40px">Sense alumnes</td></tr>`}
+      </tbody></table></div>`;
+    document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setDesd(t.textContent.includes('1')?'1':t.textContent.includes('2')?'2':'tots'));
+  }
+  window.setDesd = d=>{desd=d;render();}; render();
+}
+
+function openAlumneModal(a) {
+  a=a||{};
+  openModal(`<div class="modal-header"><h3>${a.id?'Editar':'Nou'} alumne/a</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nom</label><input class="form-control" id="ma-nom" value="${esc(a.nom||'')}"></div>
+      <div class="form-group"><label>Cognoms</label><input class="form-control" id="ma-cog" value="${esc(a.cognoms||'')}"></div>
+      <div class="form-group"><label>Nº llista</label><input class="form-control" type="number" id="ma-num" value="${esc(a['nº llista']||a.ordre||'')}"></div>
+      <div class="form-group"><label>DNI</label><input class="form-control" id="ma-dni" value="${esc(a.DNI||'')}"></div>
+      <div class="form-group span2"><label>Correu corporatiu</label><input class="form-control" type="email" id="ma-mail" value="${esc(a['Correu Corporatiu']||'')}"></div>
+      <div class="form-group"><label>Desdoblament</label><select class="form-control" id="ma-desd"><option value="1" ${Number(a.desd)===1?'selected':''}>1</option><option value="2" ${Number(a.desd)===2?'selected':''}>2</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="saveAlumne('${a.id||''}')">Guardar</button></div>`);
+}
+
+async function saveAlumne(id) {
+  const rec={id:id||genId('alum'),nom:document.getElementById('ma-nom').value,cognoms:document.getElementById('ma-cog').value,'nº llista':document.getElementById('ma-num').value,DNI:document.getElementById('ma-dni').value,'Correu Corporatiu':document.getElementById('ma-mail').value,desd:document.getElementById('ma-desd').value,ordre:document.getElementById('ma-num').value,ts:Date.now()};
+  showLoading(); const res=await gas('saveRecord',USER.sheetsId,CLASSE+'_alumnes',rec); hideLoading();
+  if(res.ok){toast('Guardat','ok');invalidate('alumnes');closeModal();navigateTo('alumnes');}else toast(res.error,'err');
+}
+
+async function delAlumne(id) {
+  showConfirm('Eliminar alumne/a','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteRecord',USER.sheetsId,CLASSE+'_alumnes',id);hideLoading();if(res.ok){toast('Eliminat','ok');invalidate('alumnes');navigateTo('alumnes');}else toast(res.error,'err');});
+}
+
+function importAlumnesModal() {
+  openModal(`<div class="modal-header"><h3>Importar alumnes (CSV)</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <p class="text-2 mb-2" style="font-size:13px">Capçalera: nom,cognoms,DNI,Correu Corporatiu</p>
+    <textarea class="form-control" id="import-txt" style="min-height:140px;font-family:monospace;font-size:12px" placeholder="nom,cognoms,DNI,Correu Corporatiu"></textarea>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="doImport()">Importar</button></div>`);
+}
+async function doImport() {
+  const rows=parseCSV(document.getElementById('import-txt').value);
+  if(!rows.length){toast('Sense dades','err');return;}
+  rows.forEach((r,i)=>{if(!r.id)r.id=genId('alum');r.desd=r.desd||'1';r.ordre=i+1;});
+  showLoading();const res=await gas('importAlumnes',USER.sheetsId,CLASSE,rows);hideLoading();
+  if(res.ok){toast(`${res.inserits} inserits, ${res.actualitzats} actualitzats`,'ok');invalidate('alumnes');closeModal();navigateTo('alumnes');}else toast(res.error,'err');
+}
+
+// ── PAT ───────────────────────────────────────────────────────
+async function renderPAT(el) {
+  if(USER.rol==='admin') {
+    showLoading(); const urls=await gas('getAdminPATUrls'); hideLoading();
+    let tab='1r';
+    function renderAdminPAT(){
+      el.innerHTML=`<div class="section-header"><h2>Pla d'Acció Tutorial</h2></div>
+        <div class="tabs"><div class="tab ${tab==='1r'?'active':''}" onclick="switchPATTab('1r')">PAT 1r curs</div><div class="tab ${tab==='2n'?'active':''}" onclick="switchPATTab('2n')">PAT 2n curs</div></div>
+        <div id="pat-embed"></div>`;
+      const url=tab==='1r'?urls.pat_url_1r:urls.pat_url_2n;
+      renderEmbed(document.getElementById('pat-embed'),url,`Enganxa l'enllaç del PAT ${tab} curs…`,async v=>{
+        showLoading();const res=await gas('saveAdminPATUrl',tab,v);hideLoading();
+        if(res.ok){urls['pat_url_'+tab]=v;toast('Guardat','ok');renderAdminPAT();}else toast(res.error,'err');
+      });
+    }
+    window.switchPATTab=t=>{tab=t;renderAdminPAT();}; renderAdminPAT();
+  } else {
+    showLoading(); const cfg=await gas('getCoachConfig',USER.sheetsId); hideLoading();
+    el.innerHTML=`<div class="section-header"><h2>PAT · ${esc(CURS)} curs</h2></div><div id="pat-embed"></div>`;
+    renderEmbed(document.getElementById('pat-embed'),cfg.pat_url,"Enganxa l'enllaç del Google Sheets de PAT…",async v=>{
+      showLoading();const res=await gas('saveCoachConfig',USER.sheetsId,'pat_url',v);hideLoading();
+      if(res.ok){cfg.pat_url=v;toast('Guardat','ok');renderEmbed(document.getElementById('pat-embed'),v,"Enganxa l'enllaç del Google Sheets de PAT…",arguments.callee);}else toast(res.error,'err');
+    });
+  }
+}
+
+// ── ESTADES ───────────────────────────────────────────────────
+async function renderEstades(el) {
+  el.innerHTML=`<div class="section-header"><h2>Estades d'empresa</h2></div><div id="estades-embed"></div>`;
+  if(USER.rol==='admin') {
+    renderEmbed(document.getElementById('estades-embed'),'','',null,true);
+  } else {
+    showLoading(); const cfg=await gas('getCoachConfig',USER.sheetsId); hideLoading();
+    renderEmbed(document.getElementById('estades-embed'),cfg.estades_url,"Enganxa l'enllaç del Google Sheets d'estades…",async v=>{
+      showLoading();const res=await gas('saveCoachConfig',USER.sheetsId,'estades_url',v);hideLoading();
+      if(res.ok){cfg.estades_url=v;toast('Guardat','ok');renderEmbed(document.getElementById('estades-embed'),v,"Enganxa l'enllaç del Google Sheets d'estades…",arguments.callee);}else toast(res.error,'err');
+    });
+  }
+}
+
+// ── AVALUACIONS ───────────────────────────────────────────────
+async function renderAvaluacions(el) {
+  showLoading();const[data,alumnes]=await Promise.all([load('avaluacions'),load('alumnes')]);hideLoading();
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick='openAvaluacioModal(null,${JSON.stringify(alumnes)})'>+ Nova</button><button class="btn btn-ghost btn-sm" onclick="exportCSV('avaluacions')">📤 Exportar</button>`;
+  el.innerHTML=`<div class="section-header"><h2>Avaluacions trimestrals</h2></div>
+    ${data.length?data.sort((a,b)=>new Date(b.data||0)-new Date(a.data||0)).map(av=>{
+      const obs=JSON.parse(av.observacionsAlumnes||'{}');
+      return`<div class="rec-card"><div class="rec-card-header"><h4>${esc(av.trimestre)} trimestre · ${fmtDate(av.data)}</h4><div class="flex gap-2"><button class="btn btn-ghost btn-sm" onclick='openAvaluacioModal(${JSON.stringify(av)},${JSON.stringify(alumnes)})'>✎</button><button class="btn btn-danger btn-sm" onclick='delAvaluacio("${av.id}")'>Eliminar</button></div></div>
+      <div class="rec-card-meta"><span>Curs ${esc(av.curs)}</span><span>·</span><span>${Object.keys(obs).filter(k=>obs[k]).length} alumnes amb notes</span></div>
+      <div class="rec-card-body">${esc((av.acords||'').slice(0,120))}</div></div>`;}).join(''):`<div class="empty"><div class="ico">📊</div><h3>Sense avaluacions</h3></div>`}`;
+}
+
+function openAvaluacioModal(av,alumnes){
+  av=av||{};
+  const obs=JSON.parse(av.observacionsAlumnes||'{}');
+  openModal(`<div class="modal-header"><h3>${av.id?'Editar':'Nova'} avaluació</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid cols-3">
+      <div class="form-group"><label>Trimestre</label><select class="form-control" id="mav-t">${['1r','2n','3r'].map(t=>`<option ${av.trimestre===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Data</label><input class="form-control" type="date" id="mav-d" value="${esc(String(av.data||'').slice(0,10))}"></div>
+      <div class="form-group"><label>Curs</label><input class="form-control" id="mav-c" value="${esc(av.curs||'2024-2025')}"></div>
+      <div class="form-group span3"><label>Ordre del dia</label><textarea class="form-control" id="mav-o">${esc(av.ordre||'')}</textarea></div>
+      <div class="form-group span3"><label>Acords</label><textarea class="form-control" id="mav-a">${esc(av.acords||'')}</textarea></div>
+    </div>
+    <div style="margin-top:14px"><div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;margin-bottom:8px">Observacions individuals</div>
+    ${(alumnes||[]).map(a=>`<div class="flex gap-2" style="margin-bottom:6px;align-items:center"><div style="min-width:160px;font-size:13px">${esc(a.cognoms||a.nom)}</div><input class="form-control" style="flex:1" id="obs-${a.id}" value="${esc(obs[a.id]||'')}"></div>`).join('')}</div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick='saveAvaluacio("${av.id||''}",${JSON.stringify(alumnes)})'>Guardar</button></div>`,true);
+}
+async function saveAvaluacio(id,alumnes){
+  const obs={};(alumnes||[]).forEach(a=>{const v=document.getElementById('obs-'+a.id)?.value;if(v)obs[a.id]=v;});
+  const rec={id:id||genId('av'),grup:CLASSE,trimestre:document.getElementById('mav-t').value,data:document.getElementById('mav-d').value,curs:document.getElementById('mav-c').value,ordre:document.getElementById('mav-o').value,acords:document.getElementById('mav-a').value,observacionsAlumnes:JSON.stringify(obs),estat:'finalitzada',ts:Date.now()};
+  showLoading();const res=await gas('saveRecord',USER.sheetsId,CLASSE+'_avaluacions',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');invalidate('avaluacions');closeModal();navigateTo('avaluacions');}else toast(res.error,'err');
+}
+async function delAvaluacio(id){showConfirm('Eliminar avaluació','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteRecord',USER.sheetsId,CLASSE+'_avaluacions',id);hideLoading();if(res.ok){toast('Eliminat','ok');invalidate('avaluacions');navigateTo('avaluacions');}else toast(res.error,'err');});}
+
+// ── ACTES ─────────────────────────────────────────────────────
+async function renderActes(el) {
+  showLoading();const data=await load('actes');hideLoading();
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openActaModal(null)">+ Nova acta</button><button class="btn btn-ghost btn-sm" onclick="exportCSV('actes')">📤 Exportar</button>`;
+  el.innerHTML=`<div class="section-header"><h2>Actes de reunió</h2></div>
+    ${data.length?data.sort((a,b)=>new Date(b.data||0)-new Date(a.data||0)).map(ac=>`<div class="rec-card">
+      <div class="rec-card-header"><h4>${esc(ac.titol||'Acta')}</h4><div class="flex gap-2"><button class="btn btn-ghost btn-sm" onclick='openActaModal(${JSON.stringify(ac).replace(/'/g,"&#39;")})'>✎</button><button class="btn btn-danger btn-sm" onclick='delActa("${ac.id}")'>Eliminar</button></div></div>
+      <div class="rec-card-meta"><span>📅 ${fmtDate(ac.data)}</span><span>⏱ ${esc(ac.horaInici||'')}–${esc(ac.horaFi||'')}</span><span>👥 ${esc(ac.assistents||'')}</span></div>
+      <div class="rec-card-body">${esc((ac.contingut||'').slice(0,180))}</div></div>`).join(''):`<div class="empty"><div class="ico">📝</div><h3>Sense actes</h3></div>`}`;
+}
+function openActaModal(a){
+  a=a||{};
+  openModal(`<div class="modal-header"><h3>${a.id?'Editar':'Nova'} acta</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group span2"><label>Títol</label><input class="form-control" id="mac-t" value="${esc(a.titol||'')}"></div>
+      <div class="form-group"><label>Data</label><input class="form-control" type="date" id="mac-d" value="${esc(String(a.data||'').slice(0,10))}"></div>
+      <div class="form-group"><label>Assistents</label><input class="form-control" id="mac-a" value="${esc(a.assistents||'')}"></div>
+      <div class="form-group"><label>Hora inici</label><input class="form-control" type="time" id="mac-hi" value="${esc(a.horaInici||'')}"></div>
+      <div class="form-group"><label>Hora fi</label><input class="form-control" type="time" id="mac-hf" value="${esc(a.horaFi||'')}"></div>
+      <div class="form-group span2"><label>Ordre del dia</label><textarea class="form-control" id="mac-o">${esc(a.ordre||'')}</textarea></div>
+      <div class="form-group span2"><label>Contingut / Acords</label><textarea class="form-control" id="mac-c" style="min-height:100px">${esc(a.contingut||'')}</textarea></div>
+      <div class="form-group span2"><label>Properes accions</label><textarea class="form-control" id="mac-ac">${esc(a.accions||'')}</textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="saveActa('${a.id||''}')">Guardar</button></div>`);
+}
+async function saveActa(id){
+  const rec={id:id||genId('acta'),titol:document.getElementById('mac-t').value,data:document.getElementById('mac-d').value,horaInici:document.getElementById('mac-hi').value,horaFi:document.getElementById('mac-hf').value,assistents:document.getElementById('mac-a').value,ordre:document.getElementById('mac-o').value,contingut:document.getElementById('mac-c').value,accions:document.getElementById('mac-ac').value,ts:Date.now()};
+  showLoading();const res=await gas('saveRecord',USER.sheetsId,CLASSE+'_actes',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');invalidate('actes');closeModal();navigateTo('actes');}else toast(res.error,'err');
+}
+async function delActa(id){showConfirm('Eliminar acta','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteRecord',USER.sheetsId,CLASSE+'_actes',id);hideLoading();if(res.ok){toast('Eliminat','ok');invalidate('actes');navigateTo('actes');}else toast(res.error,'err');});}
+
+// ── PORTÀTILS ─────────────────────────────────────────────────
+async function renderPortatils(el) {
+  showLoading();const[data,alumnes]=await Promise.all([load('portatils'),load('alumnes')]);hideLoading();
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick='openPortatilModal(null,${JSON.stringify(alumnes)})'>+ Assignar</button><button class="btn btn-ghost btn-sm" onclick="exportCSV('portatils')">📤 Exportar</button>`;
+  const today=new Date();
+  el.innerHTML=`<div class="section-header"><h2>Portàtils alumnat</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>SACE</th><th>Marca·Model</th><th>Data retorn</th><th>Obs</th><th></th></tr></thead><tbody>
+    ${data.length?data.map(p=>{const ret=p.dataRetorn?new Date(p.dataRetorn):null;const retard=ret&&ret<today;return`<tr><td>${esc(p.nomAlumne||'')}</td><td class="mono">${esc(p.sace||'')}</td><td>${esc(p.marca||'')} ${esc(p.model||'')}</td><td>${ret?`<span class="pill ${retard?'red':'green'}">${fmtDate(ret)}</span>`:'—'}</td><td class="text-2 text-sm">${esc(p.obs||'')}</td><td><div class="flex gap-2"><button class="btn btn-icon btn-sm" onclick='openPortatilModal(${JSON.stringify(p)},${JSON.stringify(alumnes)})'>✎</button><button class="btn btn-icon btn-sm" style="color:var(--a4)" onclick='delPortatil("${p.id}")'>✕</button></div></td></tr>`;}).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:40px">Sense portàtils</td></tr>`}
+    </tbody></table></div>`;
+}
+function openPortatilModal(p,alumnes){
+  p=p||{};
+  openModal(`<div class="modal-header"><h3>${p.id?'Editar':'Assignar'} portàtil</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group span2"><label>Alumne/a</label><select class="form-control" id="mp-a">${(alumnes||[]).map(a=>`<option value="${a.id}" data-nom="${esc(a.cognoms+', '+a.nom)}" ${p.alumneId===a.id?'selected':''}>${esc(a.cognoms+', '+a.nom)}</option>`).join('')}</select></div>
+      <div class="form-group"><label>SACE</label><input class="form-control" id="mp-s" value="${esc(p.sace||'')}"></div>
+      <div class="form-group"><label>Marca</label><input class="form-control" id="mp-m" value="${esc(p.marca||'')}"></div>
+      <div class="form-group"><label>Model</label><input class="form-control" id="mp-mo" value="${esc(p.model||'')}"></div>
+      <div class="form-group"><label>Data retorn</label><input class="form-control" type="date" id="mp-r" value="${esc(String(p.dataRetorn||'').slice(0,10))}"></div>
+      <div class="form-group span2"><label>Observacions</label><textarea class="form-control" id="mp-o">${esc(p.obs||'')}</textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="savePortatil('${p.id||''}')">Guardar</button></div>`);
+}
+async function savePortatil(id){
+  const sel=document.getElementById('mp-a');
+  const rec={id:id||genId('port'),alumneId:sel.value,nomAlumne:sel.options[sel.selectedIndex]?.dataset.nom||'',grup:CLASSE,sace:document.getElementById('mp-s').value,marca:document.getElementById('mp-m').value,model:document.getElementById('mp-mo').value,dataRetorn:document.getElementById('mp-r').value,obs:document.getElementById('mp-o').value,ts:Date.now()};
+  showLoading();const res=await gas('saveRecord',USER.sheetsId,CLASSE+'_portatils',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');invalidate('portatils');closeModal();navigateTo('portatils');}else toast(res.error,'err');
+}
+async function delPortatil(id){showConfirm('Eliminar','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteRecord',USER.sheetsId,CLASSE+'_portatils',id);hideLoading();if(res.ok){toast('Eliminat','ok');invalidate('portatils');navigateTo('portatils');}else toast(res.error,'err');});}
+
+// ── SAPV ──────────────────────────────────────────────────────
+async function renderSAPV(el) {
+  showLoading();const[data,alumnes]=await Promise.all([load('SAPV'),load('alumnes')]);hideLoading();
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick='openSAPVModal(null,${JSON.stringify(alumnes)})'>+ Nova cita</button><button class="btn btn-ghost btn-sm" onclick="exportCSV('SAPV')">📤 Exportar</button>`;
+  el.innerHTML=`<div class="section-header"><h2>SAPV</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Data cita</th><th>Seguiment</th><th>Recomanacions</th><th></th></tr></thead><tbody>
+    ${data.length?data.sort((a,b)=>new Date(b['data cita']||0)-new Date(a['data cita']||0)).map(s=>`<tr>
+      <td>${esc(s.alum||'')}</td><td class="mono">${fmtDate(s['data cita'])}</td>
+      <td class="text-2">${esc((s.seguiment||'').slice(0,80))}</td><td class="text-2">${esc((s.recomanacions||'').slice(0,80))}</td>
+      <td><div class="flex gap-2"><button class="btn btn-icon btn-sm" onclick='openSAPVModal(${JSON.stringify(s)},${JSON.stringify(alumnes)})'>✎</button><button class="btn btn-icon btn-sm" style="color:var(--a4)" onclick='delSAPV("${s.id}")'>✕</button></div></td>
+    </tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--text2);padding:40px">Sense cites</td></tr>`}
+    </tbody></table></div>`;
+}
+function openSAPVModal(s,alumnes){
+  s=s||{};
+  openModal(`<div class="modal-header"><h3>${s.id?'Editar':'Nova'} cita SAPV</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group span2"><label>Alumne/a</label><select class="form-control" id="ms-a">${(alumnes||[]).map(a=>`<option ${s.alum===a.cognoms+', '+a.nom?'selected':''}>${esc(a.cognoms+', '+a.nom)}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Data cita</label><input class="form-control" type="date" id="ms-d" value="${esc(String(s['data cita']||'').slice(0,10))}"></div>
+      <div class="form-group span2"><label>Seguiment</label><textarea class="form-control" id="ms-s">${esc(s.seguiment||'')}</textarea></div>
+      <div class="form-group span2"><label>Recomanacions</label><textarea class="form-control" id="ms-r">${esc(s.recomanacions||'')}</textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="saveSAPV('${s.id||''}')">Guardar</button></div>`);
+}
+async function saveSAPV(id){
+  const rec={id:id||genId('sapv'),alum:document.getElementById('ms-a').value,'data cita':document.getElementById('ms-d').value,seguiment:document.getElementById('ms-s').value,recomanacions:document.getElementById('ms-r').value};
+  showLoading();const res=await gas('saveRecord',USER.sheetsId,CLASSE+'_SAPV',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');invalidate('SAPV');closeModal();navigateTo('sapv');}else toast(res.error,'err');
+}
+async function delSAPV(id){showConfirm('Eliminar','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteRecord',USER.sheetsId,CLASSE+'_SAPV',id);hideLoading();if(res.ok){toast('Eliminat','ok');invalidate('SAPV');navigateTo('sapv');}else toast(res.error,'err');});}
+
+// ── NESE ──────────────────────────────────────────────────────
+async function renderNESE(el) {
+  showLoading();let data=await gas('getAllNese');const alumnes=USER.rol==='professor'?await load('alumnes'):[];hideLoading();
+  if(USER.rol==='professor') data=data.filter(n=>n.classe===CLASSE&&n.dept===DEPT);
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick='openNESEModal(null,${JSON.stringify(alumnes)})'>+ Nou</button><button class="btn btn-ghost btn-sm" onclick="exportNese()">📤 Exportar</button>`;
+  let fEstat='tots',fDept='tots';
+  function render(){
+    let f=data;
+    if(fEstat!=='tots')f=f.filter(n=>n.estat===fEstat);
+    if(fDept!=='tots')f=f.filter(n=>n.dept===fDept);
+    const depts=[...new Set(data.map(n=>n.dept).filter(Boolean))];
+    el.innerHTML=`<div class="section-header"><h2>NESE (${f.length})</h2></div>
+      <div class="filters">
+        ${['tots','actiu','intervenció','tancat'].map(s=>`<span class="chip ${fEstat===s?'active':''}" onclick="setNeseF('estat','${s}')">${s==='tots'?'Tots':s.charAt(0).toUpperCase()+s.slice(1)}</span>`).join('')}
+        ${USER.rol!=='professor'?depts.map(d=>`<span class="chip ${fDept===d?'active':''}" onclick="setNeseF('dept','${d}')">${d}</span>`).join(''):''}
+      </div>
+      ${f.length?f.map(n=>`<div class="rec-card">
+        <div class="rec-card-header"><h4>${esc(n.nomAlumne||'')}</h4><div class="flex gap-2">${estatPill(n.estat)}<button class="btn btn-ghost btn-sm" onclick='openNESEModal(${JSON.stringify(n)},${JSON.stringify(alumnes)})'>✎</button><button class="btn btn-danger btn-sm" onclick='delNese("${n.id}")'>Eliminar</button></div></div>
+        <div class="rec-card-meta"><span class="pill purple">${esc(n.tipus||'')}</span><span>${esc(n.dept||'')} · ${esc(n.classe||'')}</span><span>📅 ${fmtDate(n.data)}</span>${n.eap==='si'?'<span class="pill blue">EAP</span>':''}</div>
+        <div class="rec-card-body">${esc(n.desc||'')}${n.mesures?`<div class="mt-1"><strong>Mesures:</strong> ${esc(n.mesures)}</div>`:''}${n.adaptacions?`<div class="mt-1"><strong>Adaptacions:</strong> ${esc(n.adaptacions)}</div>`:''}</div>
+      </div>`).join(''):`<div class="empty"><div class="ico">♿</div><h3>Sense registres</h3></div>`}`;
+    document.querySelectorAll('.chip').forEach(c=>{const m=c.getAttribute('onclick').match(/'(\w+)','([^']+)'/);if(m)c.onclick=()=>setNeseF(m[1],m[2]);});
+  }
+  window.setNeseF=(t,v)=>{if(t==='estat')fEstat=v;else fDept=v;render();};render();
+}
+function openNESEModal(n,alumnes){
+  n=n||{};
+  openModal(`<div class="modal-header"><h3>${n.id?'Editar':'Nou'} NESE</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      ${USER.rol==='professor'?`<div class="form-group span2"><label>Alumne/a</label><select class="form-control" id="mn-a">${(alumnes||[]).map(a=>`<option value="${a.id}" data-nom="${esc(a.cognoms+', '+a.nom)}" ${n.alumneId===a.id?'selected':''}>${esc(a.cognoms+', '+a.nom)}</option>`).join('')}</select></div>`:`<div class="form-group"><label>Nom alumne/a</label><input class="form-control" id="mn-na" value="${esc(n.nomAlumne||'')}"></div><div class="form-group"><label>Dept/Classe</label><div class="flex gap-2"><input class="form-control" id="mn-dep" value="${esc(n.dept||DEPT)}" placeholder="Dept"><input class="form-control" id="mn-cls" value="${esc(n.classe||CLASSE)}" placeholder="Classe"></div></div>`}
+      <div class="form-group"><label>Tipus</label><input class="form-control" id="mn-t" value="${esc(n.tipus||'')}"></div>
+      <div class="form-group"><label>Data</label><input class="form-control" type="date" id="mn-d" value="${esc(String(n.data||'').slice(0,10))}"></div>
+      <div class="form-group span2"><label>Descripció</label><textarea class="form-control" id="mn-desc">${esc(n.desc||'')}</textarea></div>
+      <div class="form-group span2"><label>Mesures</label><textarea class="form-control" id="mn-mes">${esc(n.mesures||'')}</textarea></div>
+      <div class="form-group span2"><label>Adaptacions</label><textarea class="form-control" id="mn-ada">${esc(n.adaptacions||'')}</textarea></div>
+      <div class="form-group"><label>Estat</label><select class="form-control" id="mn-e">${['actiu','intervenció','seguiment','tancat'].map(s=>`<option ${n.estat===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="form-group"><label>EAP</label><select class="form-control" id="mn-eap"><option value="no" ${n.eap!=='si'?'selected':''}>No</option><option value="si" ${n.eap==='si'?'selected':''}>Si</option></select></div>
+      <div class="form-group span2"><label>Responsable extern</label><input class="form-control" id="mn-resp" value="${esc(n.responsableExtern||'')}"></div>
+      <div class="form-group span2"><label>Notes</label><textarea class="form-control" id="mn-notes">${esc(n.notes||'')}</textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick='saveNESE("${n.id||''}",${JSON.stringify(alumnes)})'>Guardar</button></div>`,true);
+}
+async function saveNESE(id,alumnes){
+  let nomAlumne='',alumneId='',dept=DEPT,classe=CLASSE;
+  if(USER.rol==='professor'){const sel=document.getElementById('mn-a');alumneId=sel?.value||'';nomAlumne=sel?.options[sel.selectedIndex]?.dataset.nom||'';}
+  else{nomAlumne=document.getElementById('mn-na')?.value||'';dept=document.getElementById('mn-dep')?.value||DEPT;classe=document.getElementById('mn-cls')?.value||CLASSE;}
+  const rec={id:id||genId('nese'),alumneId,nomAlumne,dept,classe,tipus:document.getElementById('mn-t').value,data:document.getElementById('mn-d').value,desc:document.getElementById('mn-desc').value,mesures:document.getElementById('mn-mes').value,adaptacions:document.getElementById('mn-ada').value,estat:document.getElementById('mn-e').value,eap:document.getElementById('mn-eap').value,responsableExtern:document.getElementById('mn-resp').value,notes:document.getElementById('mn-notes').value,ts:Date.now()};
+  showLoading();const res=await gas('saveNese',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');closeModal();navigateTo('nese');}else toast(res.error,'err');
+}
+async function delNese(id){showConfirm('Eliminar NESE','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteNese',id);hideLoading();if(res.ok){toast('Eliminat','ok');navigateTo('nese');}else toast(res.error,'err');});}
+
+// ── CONFLICTES ────────────────────────────────────────────────
+async function renderConflictes(el) {
+  showLoading();let data=await gas('getAllConflictes');hideLoading();
+  if(USER.rol==='professor') data=data.filter(c=>c.classe===CLASSE&&c.dept===DEPT);
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openCfModal(null)">+ Nou</button><button class="btn btn-ghost btn-sm" onclick="exportConflictes()">📤 Exportar</button>`;
+  let fE='tots';
+  function render(){
+    const f=fE==='tots'?data:data.filter(c=>c.estat===fE);
+    el.innerHTML=`<div class="section-header"><h2>Conflictes (${f.length})</h2></div>
+      <div class="filters">${[['tots','Tots'],['obert','Obert'],['en_seguiment','En seguiment'],['resolt','Resolt'],['tancat','Tancat']].map(([k,l])=>`<span class="chip ${fE===k?'active':''}" onclick="setCfF('${k}')">${l}</span>`).join('')}</div>
+      ${f.length?f.sort((a,b)=>new Date(b.data||0)-new Date(a.data||0)).map(c=>`<div class="rec-card">
+        <div class="rec-card-header"><h4>${esc(c.titol||'')}</h4><div class="flex gap-2">${estatPill(c.estat)}<button class="btn btn-ghost btn-sm" onclick='openCfModal(${JSON.stringify(c).replace(/'/g,"&#39;")})'>✎</button><button class="btn btn-danger btn-sm" onclick='delCf("${c.id}")'>Eliminar</button></div></div>
+        <div class="rec-card-meta"><span>👥 ${esc(c.parts||'')}</span><span>📅 ${fmtDate(c.data)}</span><span class="pill">${esc(c.tipus||'')}</span><span>${esc(c.dept||'')} · ${esc(c.classe||'')}</span></div>
+        <div class="rec-card-body">${esc(c.desc||'')}</div>
+        <div class="mt-2"><div class="flex" style="justify-content:space-between;margin-bottom:6px"><strong style="font-size:12px;color:var(--text2)">ACCIONS</strong><button class="btn btn-ghost btn-sm" onclick='openPasModal(null,"${c.id}")'>+ Acció</button></div>
+        <div class="timeline">${(c.passos||[]).map(p=>`<div class="timeline-step ${p.estat||''}"><div class="timeline-step-date">${fmtDate(p.data)}</div><div class="timeline-step-desc">${esc(p.descripcio||'')}</div><div class="timeline-step-resp">${esc(p.responsable||'')} · ${estatPill(p.estat||'')}</div><div class="mt-1"><button class="btn btn-icon btn-sm" onclick='delPas("${p.id}")' style="font-size:11px">✕</button></div></div>`).join('')}</div></div>
+      </div>`).join(''):`<div class="empty"><div class="ico">⚖️</div><h3>Sense conflictes</h3></div>`}`;
+    document.querySelectorAll('.chip').forEach(c=>{const m=c.getAttribute('onclick').match(/'([^']+)'/);if(m)c.onclick=()=>setCfF(m[1]);});
+  }
+  window.setCfF=f=>{fE=f;render();};render();
+}
+function openCfModal(c){
+  c=c||{};
+  openModal(`<div class="modal-header"><h3>${c.id?'Editar':'Nou'} conflicte</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group span2"><label>Títol</label><input class="form-control" id="mcf-t" value="${esc(c.titol||'')}"></div>
+      <div class="form-group"><label>Data</label><input class="form-control" type="date" id="mcf-d" value="${esc(String(c.data||'').slice(0,10))}"></div>
+      <div class="form-group"><label>Tipus</label><select class="form-control" id="mcf-ti">${['intern','extern','assetjament'].map(s=>`<option ${c.tipus===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="form-group span2"><label>Parts implicades</label><input class="form-control" id="mcf-p" value="${esc(c.parts||'')}"></div>
+      <div class="form-group span2"><label>Descripció</label><textarea class="form-control" id="mcf-desc">${esc(c.desc||'')}</textarea></div>
+      <div class="form-group"><label>Estat</label><select class="form-control" id="mcf-e">${['obert','en_seguiment','resolt','tancat'].map(s=>`<option ${c.estat===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Responsable extern</label><input class="form-control" id="mcf-r" value="${esc(c.responsableExtern||'')}"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="saveCf('${c.id||''}')">Guardar</button></div>`);
+}
+async function saveCf(id){
+  const rec={id:id||genId('cf'),titol:document.getElementById('mcf-t').value,data:document.getElementById('mcf-d').value,tipus:document.getElementById('mcf-ti').value,parts:document.getElementById('mcf-p').value,desc:document.getElementById('mcf-desc').value,estat:document.getElementById('mcf-e').value,dept:DEPT,classe:CLASSE,responsableExtern:document.getElementById('mcf-r').value,ts:Date.now()};
+  showLoading();const res=await gas('saveConflicte',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');closeModal();navigateTo('conflictes');}else toast(res.error,'err');
+}
+async function delCf(id){showConfirm('Eliminar conflicte','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteConflicte',id);hideLoading();if(res.ok){toast('Eliminat','ok');navigateTo('conflictes');}else toast(res.error,'err');});}
+function openPasModal(p,cfId){
+  p=p||{};
+  openModal(`<div class="modal-header"><h3>Afegir acció</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group span2"><label>Descripció</label><textarea class="form-control" id="mp2-d">${esc(p.descripcio||'')}</textarea></div>
+      <div class="form-group"><label>Data</label><input class="form-control" type="date" id="mp2-dt" value="${esc(String(p.data||new Date().toISOString()).slice(0,10))}"></div>
+      <div class="form-group"><label>Responsable</label><input class="form-control" id="mp2-r" value="${esc(p.responsable||USER.nom)}"></div>
+      <div class="form-group"><label>Estat</label><select class="form-control" id="mp2-e">${['pendent','en_curs','fet'].map(s=>`<option ${p.estat===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="savePas('${p.id||''}','${cfId}')">Guardar</button></div>`);
+}
+async function savePas(id,cfId){
+  const rec={id:id||genId('cp'),conflicteId:cfId,data:document.getElementById('mp2-dt').value,descripcio:document.getElementById('mp2-d').value,responsable:document.getElementById('mp2-r').value,estat:document.getElementById('mp2-e').value,ts:Date.now()};
+  showLoading();const res=await gas('saveConflictePas',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');closeModal();navigateTo('conflictes');}else toast(res.error,'err');
+}
+async function delPas(id){showConfirm('Eliminar acció','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteConflictePas',id);hideLoading();if(res.ok){toast('Eliminat','ok');navigateTo('conflictes');}else toast(res.error,'err');});}
+
+// ── TAULER GLOBAL ─────────────────────────────────────────────
+async function renderTaulerGlobal(el) {
+  showLoading();const data=await gas('getTaulerGlobal');hideLoading();
+  const depts=[...new Set(data.map(d=>d.dept).filter(Boolean))];
+  el.innerHTML=`<div class="section-header"><h2>Tauler global</h2></div>
+    ${depts.map(dept=>`<div style="margin-bottom:20px"><div style="font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">${esc(dept)}</div>
+    <div class="dept-grid">${data.filter(d=>d.dept===dept).map(d=>`<div class="card dept-card" onclick="adminSwitch('${d.sheetsId}','${d.dept}','${d.classe}')">
+      <div class="flex gap-2" style="margin-bottom:8px"><span class="dept-badge">${esc(d.dept)}</span><strong>${esc(d.classe)}</strong></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${esc(d.professorNom)}</div>
+      <div class="flex gap-3"><div style="font-size:12px;color:var(--text2)"><strong style="color:var(--text);font-size:18px;display:block">${d.numAlumnes}</strong>Alumnes</div><div style="font-size:12px;color:var(--text2)"><strong style="color:var(--a5);font-size:18px;display:block">${d.neseActius}</strong>NESE</div><div style="font-size:12px;color:var(--text2)"><strong style="color:var(--a4);font-size:18px;display:block">${d.conflictesOberts}</strong>Conflictes</div></div>
+    </div>`).join('')}</div></div>`).join('')}`;
+}
+function adminSwitch(sid,dept,classe){USER.sheetsId=sid;DEPT=dept;CLASSE=classe;CURS=cursFromClasse(classe);CACHE={};toast(`Canviat a ${dept} ${classe}`,'inf');navigateTo('dashboard');}
+
+// ── PLANTILLES PAT (admin) ────────────────────────────────────
+async function renderPlantillesPAT(el) {
+  // Redirigeix a la secció PAT de l'admin que ja gestiona les URLs
+  el.innerHTML=`<div class="section-header"><h2>Plantilles PAT</h2></div>
+    <div class="card"><p style="color:var(--text2);margin-bottom:16px">Gestiona els enllaços dels Google Sheets de PAT per a cada curs. Els tutors veuran automàticament el PAT del seu curs en accedir a la secció PAT.</p>
+    <button class="btn btn-primary" onclick="navigateTo('pat')">→ Anar a PAT</button></div>`;
+}
+
+// ── TASQUES TUTORS (admin) ────────────────────────────────────
+async function renderTasquesTutors(el) {
+  showLoading();const[tasques,usuaris]=await Promise.all([gas('getTasques'),gas('getUsuaris')]);hideLoading();
+  const profs=(usuaris||[]).filter(u=>u.rol==='professor');
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick='openTascaModal(null,${JSON.stringify(profs)})'>+ Nova tasca</button>`;
+  const destLbl=d=>{if(d==='tots')return'Tots els tutors';if(d==='1r')return'1r curs';if(d==='2n')return'2n curs';const p=profs.find(p=>p.id===d);return p?p.nom:d;};
+  let fE='tots';
+  function render(){
+    const f=fE==='tots'?tasques:tasques.filter(t=>t.estat===fE);
+    el.innerHTML=`<div class="section-header"><h2>Tasques per a tutors (${tasques.length})</h2></div>
+      <div class="filters">${[['tots','Totes'],['pendent','Pendents'],['completada','Completades']].map(([k,l])=>`<span class="chip ${fE===k?'active':''}" onclick="setTqF('${k}')">${l}</span>`).join('')}</div>
+      ${f.length?f.sort((a,b)=>new Date(a.data||0)-new Date(b.data||0)).map(t=>`<div class="tasca-card">
+        <div class="flex" style="justify-content:space-between;align-items:flex-start">
+          <div><div class="tasca-card-title">${esc(t.titol||'')}</div>
+          <div class="tasca-card-meta"><span>📅 ${fmtDate(t.data)}</span><span class="pill blue">→ ${esc(destLbl(t.destinataris))}</span>${estatPill(t.estat)}</div></div>
+          <div class="flex gap-2"><button class="btn btn-ghost btn-sm" onclick='openTascaModal(${JSON.stringify(t)},${JSON.stringify(profs)})'>✎</button><button class="btn btn-danger btn-sm" onclick='delTasca("${t.id}")'>Eliminar</button></div>
+        </div>${t.desc?`<div class="tasca-card-desc">${esc(t.desc)}</div>`:''}
+      </div>`).join(''):`<div class="empty"><div class="ico">✅</div><h3>Sense tasques</h3></div>`}`;
+    document.querySelectorAll('.chip').forEach(c=>{const m=c.getAttribute('onclick').match(/'([^']+)'/);if(m)c.onclick=()=>setTqF(m[1]);});
+  }
+  window.setTqF=f=>{fE=f;render();};render();
+}
+
+function openTascaModal(t,profs){
+  t=t||{};
+  const isInd=t.destinataris&&t.destinataris!=='tots'&&t.destinataris!=='1r'&&t.destinataris!=='2n';
+  openModal(`<div class="modal-header"><h3>${t.id?'Editar':'Nova'} tasca</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid cols-1" style="gap:14px">
+      <div class="form-group"><label>Títol</label><input class="form-control" id="mt-t" value="${esc(t.titol||'')}"></div>
+      <div class="form-group"><label>Descripció</label><textarea class="form-control" id="mt-d">${esc(t.desc||'')}</textarea></div>
+      <div class="form-group"><label>Data límit</label><input class="form-control" type="date" id="mt-dt" value="${esc(String(t.data||'').slice(0,10))}"></div>
+      <div class="form-group"><label>Destinataris</label><select class="form-control" id="mt-dest" onchange="toggleIndiv(this.value)">
+        <option value="tots" ${!t.destinataris||t.destinataris==='tots'?'selected':''}>Tots els tutors</option>
+        <option value="1r" ${t.destinataris==='1r'?'selected':''}>Tutors 1r curs</option>
+        <option value="2n" ${t.destinataris==='2n'?'selected':''}>Tutors 2n curs</option>
+        <option value="_ind" ${isInd?'selected':''}>Tutor/a individual…</option>
+      </select></div>
+      <div class="form-group" id="indiv-wrap" style="${isInd?'':'display:none'}"><label>Selecciona tutor/a</label>
+        <select class="form-control" id="mt-indiv">${(profs||[]).map(p=>`<option value="${p.id}" ${t.destinataris===p.id?'selected':''}>${esc(p.nom)} (${esc(p.depts)} ${esc(p.classe)})</option>`).join('')}</select></div>
+      <div class="form-group"><label>Estat</label><select class="form-control" id="mt-e"><option value="pendent" ${t.estat!=='completada'?'selected':''}>Pendent</option><option value="completada" ${t.estat==='completada'?'selected':''}>Completada</option></select></div>
+    </div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;margin-bottom:12px">Notificació per correu</div>
+      <div class="form-grid cols-1" style="gap:10px">
+        <div class="form-group"><label>Quan enviar</label><select class="form-control" id="mt-quan" onchange="toggleProg(this.value)"><option value="no">No enviar</option><option value="ara">Enviar ara</option><option value="prog">Programar data i hora</option></select></div>
+        <div class="form-group" id="prog-wrap" style="display:none"><label>Data i hora</label><input class="form-control" type="datetime-local" id="mt-dt2"></div>
+        <div class="form-group"><label>Assumpte</label><input class="form-control" id="mt-ass" value="${esc(t.correuAssumpte||'')}" placeholder="CoachIEB - Nova tasca"></div>
+        <div class="form-group"><label>Cos (HTML)</label><textarea class="form-control" id="mt-cos">${esc(t.correuCos||'')}</textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="saveTasca('${t.id||''}')">Guardar</button></div>`,true);
+}
+window.toggleIndiv = v => { const w=document.getElementById('indiv-wrap'); if(w) w.style.display=v==='_ind'?'':'none'; };
+window.toggleProg  = v => { const w=document.getElementById('prog-wrap');  if(w) w.style.display=v==='prog'?'':'none'; };
+
+async function saveTasca(id){
+  const destSel=document.getElementById('mt-dest').value;
+  const dest=destSel==='_ind'?(document.getElementById('mt-indiv')?.value||'tots'):destSel;
+  const rec={id:id||genId('tq'),titol:document.getElementById('mt-t').value,desc:document.getElementById('mt-d').value,data:document.getElementById('mt-dt').value,destinataris:dest,estat:document.getElementById('mt-e').value,correuAssumpte:document.getElementById('mt-ass').value,correuCos:document.getElementById('mt-cos').value,ts:Date.now()};
+  showLoading();const res=await gas('saveTasca',rec);
+  const quan=document.getElementById('mt-quan').value;
+  if(res.ok&&quan!=='no'){
+    const ass=document.getElementById('mt-ass').value||'CoachIEB - Nova tasca';
+    const cos=document.getElementById('mt-cos').value||`<p>${esc(rec.titol)}</p>`;
+    if(quan==='ara') { await gas('enviarCorreuTasca',rec.id,dest,ass,cos); toast('Tasca guardada i correu enviat','ok'); }
+    else { const dh=document.getElementById('mt-dt2').value; if(dh){await gas('programarCorreuTasca',rec.id,dest,ass,cos,new Date(dh).toISOString());toast('Tasca guardada i correu programat','ok');}else toast('Tasca guardada (falta data per programar)','inf'); }
+  } else if(res.ok) { toast('Tasca guardada','ok'); }
+  hideLoading();
+  if(res.ok){closeModal();navigateTo('tasques-tutors');}else toast(res.error,'err');
+}
+async function delTasca(id){showConfirm('Eliminar tasca','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteTasca',id);hideLoading();if(res.ok){toast('Eliminat','ok');navigateTo('tasques-tutors');}else toast(res.error,'err');});}
+
+// ── GESTIÓ CLASSES ────────────────────────────────────────────
+async function renderGestioClasses(el) {
+  showLoading();const usuaris=await gas('getUsuaris');hideLoading();
+  const profs=(usuaris||[]).filter(u=>u.rol==='professor');
+  const depts=[...new Set(profs.map(u=>u.depts).filter(Boolean))];
+  el.innerHTML=`<div class="section-header"><h2>Classes i departaments</h2><button class="btn btn-primary btn-sm" onclick="openUsuariModal(null)">+ Professor/a</button></div>
+    ${depts.map(dept=>`<div class="card mb-2" style="margin-bottom:16px"><div style="font-weight:700;font-size:15px;margin-bottom:12px">${esc(dept)}</div>
+    <div class="table-wrap"><table><thead><tr><th>Classe</th><th>Curs</th><th>Professor/a</th><th>Usuari</th><th>Sheets ID</th><th></th></tr></thead><tbody>
+    ${profs.filter(p=>p.depts===dept).map(p=>`<tr><td><strong>${esc(p.classe||'')}</strong></td><td><span class="pill">${esc(cursFromClasse(p.classe))}</span></td><td>${esc(p.nom||'')}</td><td class="mono">${esc(p.Usuari||'')}</td><td class="text-2 mono text-sm">${esc((p.sheetsId||'').slice(0,24))}${(p.sheetsId||'').length>24?'…':''}</td><td><button class="btn btn-ghost btn-sm" onclick='openUsuariModal(${JSON.stringify(p)})'>✎</button></td></tr>`).join('')}
+    </tbody></table></div></div>`).join('')}`;
+}
+
+// ── USUARIS ───────────────────────────────────────────────────
+async function renderUsuaris(el) {
+  showLoading();const data=await gas('getUsuaris');hideLoading();
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openUsuariModal(null)">+ Usuari/a</button>`;
+  el.innerHTML=`<div class="section-header"><h2>Usuaris (${data.length})</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nom</th><th>Usuari</th><th>Email</th><th>Rol</th><th>Dept</th><th>Classe</th><th></th></tr></thead><tbody>
+    ${data.map(u=>`<tr><td class="mono text-sm text-2">${esc(u.id||'')}</td><td>${esc(u.nom||'')}</td><td class="mono">${esc(u.Usuari||'')}</td><td class="mono text-sm">${esc(u.email||'')}</td><td>${estatPill(u.rol)}</td><td>${esc(u.depts||'')}</td><td>${esc(u.classe||'')}</td>
+    <td><div class="flex gap-2"><button class="btn btn-icon btn-sm" onclick='openUsuariModal(${JSON.stringify(u)})'>✎</button><button class="btn btn-icon btn-sm" style="color:var(--a4)" onclick='delUsuari("${u.id}")'>✕</button></div></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function openUsuariModal(u){
+  u=u||{};
+  openModal(`<div class="modal-header"><h3>${u.id?'Editar':'Nou'} usuari/a</h3><button class="btn btn-icon" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nom</label><input class="form-control" id="mu-n" value="${esc(u.nom||'')}"></div>
+      <div class="form-group"><label>Usuari (login)</label><input class="form-control" id="mu-u" value="${esc(u.Usuari||'')}"></div>
+      <div class="form-group"><label>Email</label><input class="form-control" type="email" id="mu-e" value="${esc(u.email||'')}"></div>
+      <div class="form-group"><label>Contrasenya</label><input class="form-control" id="mu-p" value="${esc(u.passwordHash||'')}"></div>
+      <div class="form-group"><label>Rol</label><select class="form-control" id="mu-r">${['admin','professor','nese','cocobe'].map(r=>`<option ${u.rol===r?'selected':''}>${r}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Departament</label><input class="form-control" id="mu-d" value="${esc(u.depts||'')}"></div>
+      <div class="form-group"><label>Classe</label><input class="form-control" id="mu-c" value="${esc(u.classe||'')}"></div>
+      <div class="form-group"><label>Google Sheets ID</label><input class="form-control" id="mu-s" value="${esc(u.sheetsId||'')}"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel·lar</button><button class="btn btn-primary" onclick="saveUsuari('${u.id||''}')">Guardar</button></div>`);
+}
+async function saveUsuari(id){
+  const rec={id:id||genId('u'),nom:document.getElementById('mu-n').value,Usuari:document.getElementById('mu-u').value,email:document.getElementById('mu-e').value,passwordHash:document.getElementById('mu-p').value,rol:document.getElementById('mu-r').value,depts:document.getElementById('mu-d').value,classe:document.getElementById('mu-c').value,sheetsId:document.getElementById('mu-s').value,'id Sheets':document.getElementById('mu-s').value};
+  showLoading();const res=await gas('saveUsuari',rec);hideLoading();
+  if(res.ok){toast('Guardat','ok');closeModal();navigateTo('usuaris');}else toast(res.error,'err');
+}
+async function delUsuari(id){showConfirm('Eliminar usuari/a','No es pot desfer.',async()=>{showLoading();const res=await gas('deleteUsuari',id);hideLoading();if(res.ok){toast('Eliminat','ok');navigateTo('usuaris');}else toast(res.error,'err');});}
+
+// ── EXPORTAR ──────────────────────────────────────────────────
+async function exportCSV(sec) {
+  showLoading();const data=CACHE[sec]||await gas('getData',USER.sheetsId,CLASSE+'_'+sec)||[];hideLoading();
+  if(!data.length){toast('Sense dades','inf');return;}
+  const h=Object.keys(data[0]);
+  const rows=[h.join(','),...data.map(r=>h.map(k=>{let v=r[k]==null?'':String(r[k]);if(v.includes(',')||v.includes('"')||v.includes('\n'))v='"'+v.replace(/"/g,'""')+'"';return v;}).join(','))];
+  dlText(rows.join('\n'),`CoachIEB_${DEPT}_${CLASSE}_${sec}_${new Date().toISOString().slice(0,10)}.csv`,'text/csv');
+  toast(`${data.length} files exportades`,'ok');
+}
+async function exportNese(){
+  showLoading();let d=await gas('getAllNese')||[];hideLoading();
+  if(USER.rol==='professor')d=d.filter(n=>n.classe===CLASSE&&n.dept===DEPT);
+  if(!d.length){toast('Sense dades','inf');return;}
+  const h=Object.keys(d[0]);
+  const rows=[h.join(','),...d.map(r=>h.map(k=>{let v=r[k]==null?'':String(r[k]);if(v.includes(',')||v.includes('"'))v='"'+v.replace(/"/g,'""')+'"';return v;}).join(','))];
+  dlText(rows.join('\n'),`CoachIEB_NESE_${new Date().toISOString().slice(0,10)}.csv`,'text/csv');
+  toast(`${d.length} registres exportats`,'ok');
+}
+async function exportConflictes(){
+  showLoading();let d=await gas('getAllConflictes')||[];hideLoading();
+  if(USER.rol==='professor')d=d.filter(c=>c.classe===CLASSE&&c.dept===DEPT);
+  if(!d.length){toast('Sense dades','inf');return;}
+  const h=Object.keys(d[0]).filter(k=>k!=='passos');
+  const rows=[h.join(','),...d.map(r=>h.map(k=>{let v=r[k]==null?'':String(r[k]);if(v.includes(',')||v.includes('"'))v='"'+v.replace(/"/g,'""')+'"';return v;}).join(','))];
+  dlText(rows.join('\n'),`CoachIEB_Conflictes_${new Date().toISOString().slice(0,10)}.csv`,'text/csv');
+  toast(`${d.length} conflictes exportats`,'ok');
+}
+function dlText(text,name,type){
+  const b=new Blob(['\uFEFF'+text],{type});const url=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+}
+
+// ── CSV PARSER ────────────────────────────────────────────────
+function parseCSV(text){
+  const lines=text.trim().split('\n');if(!lines.length)return[];
+  const sep=lines[0].includes('\t')?'\t':',';
+  const headers=lines[0].split(sep).map(h=>h.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).filter(l=>l.trim()).map(l=>{
+    const cols=l.split(sep).map(c=>c.trim().replace(/^"|"$/g,''));
+    const o={};headers.forEach((h,j)=>o[h]=cols[j]||'');return o;
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+initTheme();
+</script>
+</body>
+</html>
